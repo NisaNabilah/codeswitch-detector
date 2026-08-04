@@ -38,11 +38,15 @@ kept in `results/`.
 
 ## Try it live
 
-<!-- TODO: add Space URL after deploying -->
+🔗 **[Live demo](https://codeswitch-detector.streamlit.app/)** — type any English, Malay, or code-switched sentence and see it classified in real time.
 
-The app uses a Hugging Face Hub mBERT checkpoint when `HF_MODEL_ID` is set. If
-it is absent, it automatically uses the committed TF-IDF + Logistic Regression
-model, so a fresh clone remains fully usable without downloading model weights.
+The demo runs on [Streamlit Community Cloud](https://streamlit.io/cloud) (free
+tier) and loads the fine-tuned mBERT model in fp16 directly from the
+[Hugging Face Hub](https://huggingface.co/NysaaB/codeswitch-mbert-real) on
+startup. The Gradio app (`app.py`) included in this repo works the same way
+locally — see below — but is not deployed publicly, since Hugging Face Spaces
+now requires a paid plan to run Gradio apps on their compute. Streamlit
+Community Cloud remains free for apps like this one.
 
 ## Setup and local demo
 
@@ -55,8 +59,15 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open the local URL printed by Gradio. Do not use `share=True`; Hugging Face
-Spaces supplies the public serving layer.
+Open the local URL printed by Gradio. This runs the app locally only — the
+public live demo linked above uses Streamlit instead (`streamlit_app.py`),
+since it does not require a paid Hugging Face plan to host. To run that
+version locally as well:
+
+```bash
+pip install streamlit
+streamlit run streamlit_app.py
+```
 
 ## Data
 
@@ -108,16 +119,21 @@ python scripts/push_to_hub.py models/mbert_real \
 
 Then set `HF_MODEL_ID` to that public repository ID when running the app.
 
-## Deploy on Hugging Face Spaces (free CPU Basic)
+## Deploy the live demo (free, via Streamlit Community Cloud)
 
-1. Create a new Space in your Hugging Face account.
-2. Select **Gradio** as the SDK and **CPU Basic (free)** as the hardware.
-3. Push this repository's `app.py`, `src/`, `models/tfidf_logreg_synthetic.joblib`,
-   and `requirements.txt` to the Space repository.
-4. For mBERT inference, add a Space variable named `HF_MODEL_ID` containing
-   your public Hub model ID. Leave it unset to use the committed baseline.
-5. Wait for the free build to finish, test the examples, then replace the TODO
-   above with the Space URL.
+Hugging Face Spaces changed its pricing after this project was built: running
+a Gradio app on their compute now requires a paid plan (their free tier is
+limited to Static Spaces or a capped ZeroGPU allowance). This repo instead
+deploys via Streamlit Community Cloud, which remains free for apps like this:
+
+1. Push `streamlit_app.py` and an updated `requirements.txt` (including
+   `streamlit`) to this GitHub repository.
+2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with
+   GitHub, and click **New app**.
+3. Point it at this repository, branch `main`, main file `streamlit_app.py`.
+4. Deploy. The app loads the mBERT model from the Hugging Face Hub
+   (`HF_MODEL_ID` env var, defaulting to `NysaaB/codeswitch-mbert-real`) in
+   fp16 on startup, to fit Streamlit's free-tier ~1GB memory limit.
 
 No paid API, GPU, hosted training, or scheduled CI job is required.
 

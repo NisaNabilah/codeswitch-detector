@@ -5,7 +5,7 @@ within the same sentence. This project detects that behaviour as a three-way
 classification task: English-only (`EN`), Malay-only (`MS`), or code-switched
 English-Malay (`CS`). It refactors an NLP coursework notebook into a reproducible
 pipeline with two TF-IDF baselines, multilingual BERT fine-tuning, a real-life
-dataset extracted correctly from PDF, tests, and a free Gradio demo.
+dataset extracted correctly from PDF, tests, and a demo.
 
 ## Results
 
